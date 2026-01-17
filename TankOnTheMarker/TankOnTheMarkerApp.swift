@@ -1,40 +1,22 @@
-//
-//  TankOnTheMarkerApp.swift
-//  TankOnTheMarker
-//
-//  Created by 박예준 on 1/17/26.
-//
-
 import SwiftUI
 
 @main
 struct TankOnTheMarkerApp: App {
-    
-    @State private var appModel = AppModel()
-    @State private var avPlayerViewModel = AVPlayerViewModel()
-    
+    @State private var imageTrackingManager = ImageTrackingManager()
+    @State private var worldAnchorManager = WorldAnchorManager()
+
     var body: some Scene {
         WindowGroup {
-            if avPlayerViewModel.isPlaying {
-                AVPlayerView(viewModel: avPlayerViewModel)
-            } else {
-                ContentView()
-                    .environment(appModel)
-            }
+            ContentView()
+                .environment(imageTrackingManager)
+                .environment(worldAnchorManager)
         }
-        
-        ImmersiveSpace(id: appModel.immersiveSpaceID) {
+
+        ImmersiveSpace(id: "ImmersiveSpace") {
             ImmersiveView()
-                .environment(appModel)
-                .onAppear {
-                    appModel.immersiveSpaceState = .open
-                    avPlayerViewModel.play()
-                }
-                .onDisappear {
-                    appModel.immersiveSpaceState = .closed
-                    avPlayerViewModel.reset()
-                }
+                .environment(imageTrackingManager)
+                .environment(worldAnchorManager)
         }
-        .immersionStyle(selection: .constant(.full), in: .full)
+        .immersionStyle(selection: .constant(.mixed), in: .mixed)
     }
 }
